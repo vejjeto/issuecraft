@@ -64,13 +64,18 @@ CREATE INDEX IF NOT EXISTS idx_focus_sessions_issue_id ON focus_sessions(issue_i
 
 export function resolveSqlitePath(rawUrl?: string): string {
   const target = (rawUrl ?? process.env.DATABASE_URL ?? "").trim();
+  if (/^postgres(?:ql)?:\/\//i.test(target)) {
+    throw new Error(
+      "Unsupported DATABASE_URL protocol (postgres://). PulseIssues runs on node:sqlite WAL — use file:./data/app.db or :memory: with a persistent volume.",
+    );
+  }
   if (target === ":memory:") {
     return ":memory:";
   }
   if (target.startsWith("file:")) {
     return path.resolve(process.cwd(), target.slice(5));
   }
-  if (target.length > 0 && !target.startsWith("postgres")) {
+  if (target.length > 0) {
     return path.resolve(process.cwd(), target);
   }
   return path.resolve(process.cwd(), "data/app.db");

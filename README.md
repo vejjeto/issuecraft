@@ -28,7 +28,7 @@ flowchart LR
   API -->|Pino JSON + x-request-id| Logs["src/lib/logger.ts\nSecret Redaction"]
   API --> Changelog["src/lib/changelog.ts\nMarkdown Generator"]
   Service --> Drizzle["Drizzle ORM\n(sqlite-proxy / pg)"]
-  Drizzle --> DB[("node:sqlite (data/app.db)\nPostgres 17 opcional")]
+  Drizzle --> DB[("node:sqlite WAL (data/app.db)")]
 ```
 
 ---
@@ -65,7 +65,9 @@ pnpm db:migrate && pnpm db:seed
 pnpm dev
 ```
 
-*(Opcional: `docker compose up -d` levanta PostgreSQL 17 en el puerto `5433`; `src/db/schema.pg.ts` contiene el espejo para Postgres.)*
+### Despliegue y Persistencia
+
+Persiste en **`node:sqlite` (modo WAL)** mediante `Dockerfile` multi-stage y `docker-compose.yml` con volumen persistente `/app/data` (`docker compose up --build`). Recomendado para **Fly.io, Railway o Render** con disco persistente (no serverless efímero como Vercel sin cambiar el adaptador de BD).
 
 ---
 
@@ -73,6 +75,6 @@ pnpm dev
 
 | Dimensión | Implementación actual (~100 issues) | Qué cambia hacia 100k issues |
 |---|---|---|
-| **Almacenamiento y Concurrencia** | `node:sqlite` local (`data/app.db`) con un único archivo y cero configuración externa. | Migrar a PostgreSQL (`docker-compose.yml` + `src/db/schema.pg.ts`) con pool de conexiones para soportar múltiples réplicas y escrituras concurrentes sin bloqueo de archivo. |
+| **Almacenamiento y Concurrencia** | `node:sqlite` en modo WAL (`data/app.db`) con cero configuración externa y rechazo fail-fast ante URLs `postgres://`. | Migrar el adaptador Drizzle a PostgreSQL gestionado con pool de conexiones si se requieren múltiples réplicas con escrituras concurrentes. |
 | **Consultas y Filtrado** | `listWorkspaceData` carga issues y aplica `filterIssues()` en memoria + actualización optimista en cliente. | Mover `status`, `priority`, `type`, `label` y búsqueda (`q`) a paginación por cursor en SQL con índices compuestos y `GIN` / FTS5 para texto completo. |
 | **Focus y Release Notes** | `CHANGELOG.md` y sumas de `focus_sessions` se calculan bajo demanda en `GET /api/changelog`. | Pre-agregar métricas de tiempo por sprint/release y cachear artefactos de Release Notes generados por tag/fecha. |
