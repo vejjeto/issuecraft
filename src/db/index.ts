@@ -95,6 +95,14 @@ export function createDatabase(
   }
 
   const sqlite = new DatabaseSync(resolved);
+  sqlite.exec(
+    "PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000; PRAGMA temp_store = MEMORY;",
+  );
+  if (resolved !== ":memory:") {
+    sqlite.exec(
+      "PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA cache_size = -16000; PRAGMA journal_size_limit = 67108864;",
+    );
+  }
   initSchema(sqlite);
 
   const db = drizzle<typeof schema>(

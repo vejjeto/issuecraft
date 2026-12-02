@@ -50,12 +50,24 @@ import {
   Search,
   X,
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ChangelogModal } from "./ChangelogModal";
-import { CreateIssueModal, type CreateIssuePayload } from "./CreateIssueModal";
-import { IssueDetailDrawer } from "./IssueDetailDrawer";
+import type { CreateIssuePayload } from "./CreateIssueModal";
+
+const ChangelogModal = dynamic(
+  () => import("./ChangelogModal").then((m) => m.ChangelogModal),
+  { ssr: false },
+);
+const CreateIssueModal = dynamic(
+  () => import("./CreateIssueModal").then((m) => m.CreateIssueModal),
+  { ssr: false },
+);
+const IssueDetailDrawer = dynamic(
+  () => import("./IssueDetailDrawer").then((m) => m.IssueDetailDrawer),
+  { ssr: false },
+);
 
 interface WorkspaceClientProps {
   initialIssues: IssueWithLabels[];

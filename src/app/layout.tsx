@@ -5,9 +5,22 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "PulseIssues · Linear-inspired Issue Tracker & Focus Mode",
+  title: "IssueCraft — Issue Tracker para Ingeniería & Focus Pomodoro",
   description:
-    "Issue tracker de ingeniería con atajos de teclado, sesiones Focus Pomodoro y generador automático de Release Notes en Markdown.",
+    "Gestor de incidencias inspirado en Linear con triaje por teclado, modo Focus Pomodoro y generador automático de Release Notes en Markdown.",
+  openGraph: {
+    title: "IssueCraft — Issue Tracker para Ingeniería & Focus Pomodoro",
+    description:
+      "Gestor de incidencias inspirado en Linear con triaje por teclado, modo Focus Pomodoro y generador automático de Release Notes en Markdown.",
+    type: "website",
+    locale: "es_ES",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "IssueCraft — Issue Tracker para Ingeniería & Focus Pomodoro",
+    description:
+      "Gestor de incidencias inspirado en Linear con triaje por teclado, modo Focus Pomodoro y generador automático de Release Notes en Markdown.",
+  },
 };
 
 const THEME_INIT_SCRIPT = `
